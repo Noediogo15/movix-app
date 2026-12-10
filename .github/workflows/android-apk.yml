@@ -1,0 +1,43 @@
+name: Construir APKs MOVIX
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obter ficheiros
+        uses: actions/checkout@v4
+
+      - name: Preparar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extrair pacote MOVIX
+        run: |
+          unzip -q MOVIX_GitHub_Cloud_Build.zip -d .
+
+      - name: Compilar MOVIX Cliente
+        working-directory: MOVIX_GitHub_Cloud_Build/MOVIX_Android_Apps/apps/movix_cliente
+        run: |
+          flutter create . --platforms=android
+          flutter pub get
+          flutter build apk --release
+
+      - name: Compilar MOVIX Parceiro
+        working-directory: MOVIX_GitHub_Cloud_Build/MOVIX_Android_Apps/apps/movix_parceiro
+        run: |
+          flutter create . --platforms=android
+          flutter pub get
+          flutter build apk --release
+
+      - name: Guardar APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOVIX-APKs-Android
+          path: |
+            MOVIX_GitHub_Cloud_Build/MOVIX_Android_Apps/apps/movix_cliente/build/app/outputs/flutter-apk/app-release.apk
+            MOVIX_GitHub_Cloud_Build/MOVIX_Android_Apps/apps/movix_parceiro/build/app/outputs/flutter-apk/app-release.apk
